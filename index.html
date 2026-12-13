@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เครื่องคำนวณยาฉีดปลา</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef3f7;
+  margin: 0;
+  padding: 20px;
+  color: #243447;
+}
+.container {
+  max-width: 480px;
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #0002;
+}
+h2 { text-align: center; color: #087c83; }
+label {
+  display: block;
+  margin-top: 14px;
+  font-weight: bold;
+}
+input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  box-sizing: border-box;
+  border: 1px solid #ccd5df;
+  border-radius: 8px;
+  font-size: 17px;
+}
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #087c83;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+.result {
+  margin-top: 20px;
+  background: #e8f7f5;
+  padding: 16px;
+  border-radius: 10px;
+  display: none;
+}
+.result h3 { color: #087c83; }
+.value {
+  font-size: 23px;
+  font-weight: bold;
+  color: #075e62;
+}
+.note {
+  font-size: 13px;
+  color: #666;
+  margin-top: 16px;
+}
+.error { color: #c62828; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🐟 เครื่องคำนวณยาฉีดปลา</h2>
+
+<label>จำนวนปลา (ตัว)</label>
+<input type="number" id="count" value="7" min="1" step="1">
+
+<label>น้ำหนักปลารวม (kg)</label>
+<input type="number" id="weight" value="2" min="0.001" step="any">
+
+<label>โดสยา (ไมโครกรัม/kg)</label>
+<input type="number" id="dose" value="40" min="0.001" step="any">
+
+<label>ความเข้มข้นยาในขวด (ไมโครกรัม/cc)</label>
+<input type="number" id="stock" value="1000" min="0.001" step="any">
+
+<label>ปริมาตรฉีดต่อตัว (cc)</label>
+<input type="number" id="volume" value="0.2" min="0.001" step="any">
+
+<button onclick="calculate()">คำนวณปริมาณยา</button>
+
+<div class="result" id="result">
+<h3>ผลการคำนวณ</h3>
+<p>น้ำหนักเฉลี่ยต่อตัว</p>
+<div class="value" id="avg"></div>
+
+<p>ปริมาณยารวมที่ต้องใช้</p>
+<div class="value" id="totalDose"></div>
+
+<p>ปริมาณยาที่ต้องดูดจากขวด</p>
+<div class="value" id="medicine"></div>
+
+<p>ปริมาตรสารละลายรวม</p>
+<div class="value" id="totalVolume"></div>
+
+<p>ปริมาณน้ำยาละลายที่ต้องเติม</p>
+<div class="value" id="diluent"></div>
+
+<p>ความเข้มข้นสารละลายสุดท้าย</p>
+<div class="value" id="finalConc"></div>
+
+<hr>
+<p id="check"></p>
+</div>
+
+<p class="note">
+หมายเหตุ: โปรแกรมคำนวณจากน้ำหนักเฉลี่ยต่อตัว
+หากปลาแต่ละตัวน้ำหนักไม่เท่ากัน ต้องคำนวณแยกตามน้ำหนักรายตัว
+และต้องตรวจสอบความเข้ากันได้ของน้ำยาละลายกับยาก่อนใช้งาน
+</p>
+</div>
+
+<script>
+function calculate() {
+  const count = Number(document.getElementById("count").value);
+  const weight = Number(document.getElementById("weight").value);
+  const dose = Number(document.getElementById("dose").value);
+  const stock = Number(document.getElementById("stock").value);
+  const volume = Number(document.getElementById("volume").value);
+
+  const result = document.getElementById("result");
+
+  if (
+    !Number.isInteger(count) || count <= 0 ||
+    !Number.isFinite(weight) || weight <= 0 ||
+    !Number.isFinite(dose) || dose <= 0 ||
+    !Number.isFinite(stock) || stock <= 0 ||
+    !Number.isFinite(volume) || volume <= 0
+  ) {
+    result.style.display = "block";
+    result.innerHTML = '<p class="error">กรุณากรอกข้อมูลให้ถูกต้องและมากกว่า 0 ทุกช่อง</p>';
+    return;
+  }
+
+  const totalDose = weight * dose;
+  const medicine = totalDose / stock;
+  const totalVolume = count * volume;
+  const diluent = totalVolume - medicine;
+  const avg = weight / count;
+  const finalConc = totalDose / totalVolume;
+
+  result.style.display = "block";
+
+  if (diluent < 0) {
+    result.innerHTML =
+      '<p class="error">ปริมาตรยาที่ต้องใช้มากกว่าปริมาตรฉีดรวม กรุณาตรวจสอบข้อมูล</p>';
+    return;
+  }
+
+  document.getElementById("avg").textContent =
+    avg.toFixed(4) + " kg/ตัว";
+
+  document.getElementById("totalDose").textContent =
+    totalDose.toFixed(4) + " µg";
+
+  document.getElementById("medicine").textContent =
+    medicine.toFixed(4) + " cc";
+
+  document.getElementById("totalVolume").textContent =
+    totalVolume.toFixed(4) + " cc";
+
+  document.getElementById("diluent").textContent =
+    diluent.toFixed(4) + " cc";
+
+  document.getElementById("finalConc").textContent =
+    finalConc.toFixed(4) + " µg/cc";
+
+  document.getElementById("check").textContent =
+    "ฉีด " + volume + " cc/ตัว จำนวน " +
+    count + " ตัว";
+}
+
+calculate();
+</script>
+</body>
+</html>
